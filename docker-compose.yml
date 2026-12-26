@@ -1,0 +1,23 @@
+services:
+  fred-mcp:
+    build: .
+    image: fred-mcp-server:local
+    container_name: fred-mcp-server
+    restart: unless-stopped
+    environment:
+      FRED_API_KEY: ${FRED_API_KEY:?set FRED_API_KEY in .env or the shell}
+      TRANSPORT: http
+      PORT: 3000
+      # Optional tunables (defaults shown)
+      # FRED_RATE_LIMIT_PER_MINUTE: 120
+      # FRED_CACHE_TTL_MS: 60000
+      # MCP_MAX_SESSIONS: 100
+    ports:
+      # Published on all interfaces (publicly reachable).
+      - "${PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
